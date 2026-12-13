@@ -15,8 +15,8 @@ Two rule sets share one engine:
   rows are all computed (reportedly by ChemAxon), then hill-climbed against
   measured pKa. Kept for comparison.
 
-See ``chebi-scratch/ph73/README.md`` and ``chebi-scratch/ph73/cleanroom/README.md``
-for the benchmarks and scores.
+See ``docs/benchmark.md`` and ``docs/cleanroom.md`` for the benchmarks, and
+``ph73-predict benchmark`` for the current scores.
 
 >>> predict_major_microspecies("OC(=O)CC(O)(CC(O)=O)C(O)=O")  # citric acid
 'O=C([O-])CC(O)(CC(=O)[O-])C(=O)[O-]'

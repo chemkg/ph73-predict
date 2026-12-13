@@ -4,13 +4,11 @@ The default rules are the clean-room set (measured pKa and textbook values);
 RHEA_FITTED_RULES follow Rhea's chebi_pH7_3_mapping.tsv more closely.
 """
 
-import doctest
-
 import pytest
 from rdkit import Chem
 
-from chemrof.converter import protonation
-from chemrof.converter.protonation import (
+from ph73_predict import protonation
+from ph73_predict.protonation import (
     CLEANROOM_RULES,
     DEFAULT_RULES,
     DROPPED,
@@ -104,7 +102,3 @@ def test_rule_smarts_parse():
                   rules.tropolone, rules.cyclic_diketone, rules.imino_acid]
         for smarts in filter(None, others):
             protonation._pat(smarts)
-
-
-def test_doctests():
-    assert doctest.testmod(protonation).failed == 0

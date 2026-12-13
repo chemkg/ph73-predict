@@ -1,0 +1,65 @@
+# ph73-predict configuration: data location, scorers and the hill-climb policy.
+# Every scorer is optional. Set `enabled: false` to drop it from the combined
+# objective, or change `weight`. A third-party scorer can be plugged in with
+# `class: some.module:SomeScorer` (a subclass of ph73_predict.scoring.Scorer).
+
+ph: 7.3
+data_dir: data
+processes: 4
+
+bootstrap:
+  n: 1000
+  seed: 0
+
+scorers:
+  # Independent ground truth: net charge implied by measured pKa values
+  # (IUPAC Digitized pKa Dataset, high-confidence subset).
+  iupac_pka:
+    enabled: true
+    weight: 1.0
+    params:
+      band: 0.5            # drop molecules with any pK within this of the pH
+      temperature: [20, 30]
+      exclude_training: false  # true: drop molecules in exp_pka.tsv (clean-room test set)
+
+  # Agreement with Rhea's chebi_pH7_3_mapping.tsv. Every changed row in that
+  # file is computed (reportedly with ChemAxon), so this measures agreement with
+  # ChemAxon's choices, not chemical truth. Lower default weight.
+  rhea_mapping:
+    enabled: true
+    weight: 0.25
+    params:
+      rows: changed        # changed | all
+      match: id            # id (ChEBI entity) | structure (canonical SMILES)
+
+  # Ionisable groups a reaction leaves untouched should keep their predicted
+  # charge on both sides. Uses atom-mapped Rhea reactions. No ChemAxon input.
+  reaction_invariance:
+    enabled: true
+    weight: 0.5
+    params:
+      min_distance_bonds: 3  # ignore groups this close (in bonds) to the reaction centre
+
+  # Cost of adoption: how many curated, balanced Rhea reactions would stop
+  # balancing in charge and H (H+ coefficient kept) if a prediction replaced
+  # the current participant. Weights disagreements; not a correctness measure.
+  reaction_breakage:
+    enabled: true
+    weight: 0.25
+    params: {}
+
+  # Measured proton release per reaction. No source independent of ChemAxon
+  # was found (see README); point `path` at a TSV (rhea_id, delta_h) to use it.
+  proton_release:
+    enabled: false
+    weight: 0.0
+    params:
+      path: null
+
+# Hill-climb accept/reject policy for `ph73-predict hillclimb`.
+acceptance:
+  # accept when the lower bound of the combined paired difference is above
+  # zero (`ci`), or when its point estimate is (`mean`)
+  combined: ci
+  # reject if any of these scorers regresses beyond noise (upper bound < 0)
+  veto: [iupac_pka]
