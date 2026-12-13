@@ -6,7 +6,7 @@ authors = [{ name = "Chris Mungall" }]
 license = "CC0-1.0"
 license-files = ["LICENSE"]
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = [
     "rdkit>=2024.3.5",
     "pandas>=2.0",
