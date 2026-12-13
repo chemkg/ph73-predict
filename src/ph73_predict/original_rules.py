@@ -1,6 +1,7 @@
 """Frozen copy of the rule set as first committed (chemkg/chemrof 355d3cf).
 
-Kept unchanged as the ``original`` baseline predictor; do not edit.
+Kept as the ``original`` baseline predictor; do not edit. The only change is
+hill-climb round 5's crash fix for explicit-H (deuterium) acid sites.
 
 Rule-based prediction of the major microspecies at pH 7.3.
 
@@ -140,7 +141,9 @@ def ionize(mol: Chem.Mol) -> Chem.Mol:
         # uniquify=False: equivalent OH groups on one centre share an atom set
         for match in mol.GetSubstructMatches(_pat(smarts), uniquify=False):
             site, centre = match[0], match[1]
-            if site in done or site in keep:
+            # the one change to the frozen copy: hill-climb round 5's crash fix (an
+            # explicit H atom, e.g. deuterium, on the acid site), so it can be scored
+            if site in done or site in keep or mol.GetAtomWithIdx(site).GetTotalNumHs() == 0:
                 continue
             if max_per_centre is not None and per_centre.get(centre, 0) >= max_per_centre:
                 continue

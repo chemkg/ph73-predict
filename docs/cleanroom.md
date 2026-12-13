@@ -8,12 +8,12 @@ Rhea's `chebi_pH7_3_mapping.tsv` has 122,732 rows:
   **all** 8,900 rows that map an entry to a different protonation form.
 - 898 are labelled `curation`, and all of them map an entry to itself.
 
-The first rule set in `chemrof.converter.protonation` was written by checking
+The first rule set was written by checking
 rules against those computed rows, so in effect it was fitted to ChemAxon
 output. No ChemAxon software or code was used, but if reusing ChemAxon output
 is a problem, those rules inherit it.
 
-`chemrof.converter.protonation_cleanroom` rebuilds the rules without Rhea or
+The clean-room set (`CLEANROOM_RULES` in `ph73_predict.protonation`) rebuilds the rules without Rhea or
 ChemAxon output. It uses the same engine with its own rule tables.
 
 ## Sources
@@ -93,12 +93,10 @@ Nearly all of the loss comes from the dropped Rhea-only conventions:
 
 ## Reproducing
 
-From `chebi-scratch/ph73`:
-
 ```sh
-uv run python cleanroom/exp_data.py         # clones the CC BY data into data/mlpka, writes data/exp_pka.tsv
-(cd cleanroom && uv run python audit_exp.py '[OX2H1:1]c')   # measured pKa for a group
-(cd cleanroom && PYTHONPATH=../../../src uv run python audit_rules.py chemrof.converter.protonation_cleanroom)
-PYTHONPATH=../../src uv run python cleanroom/evaluate.py
-PYTHONPATH=../../src uv run python evalr.py p_cleanroom --split all --unseal --compare p_chemrof
+ph73-predict fetch --exp-pka                     # clones the CC BY data into data/mlpka
+ph73-predict audit exp '[OX2H1:1]c'              # measured pKa for a group (writes data/exp_pka.tsv)
+ph73-predict audit exp --rules cleanroom         # every rule of a rule set
+# the held-out IUPAC test: set iupac_pka.params.exclude_training: true in a config file
+ph73-predict benchmark default rhea_fitted original --scorer iupac_pka --split all --config cleanroom.yaml
 ```

@@ -240,23 +240,21 @@ no sodium error.
 
 ## Reproducing
 
-```sh
-./fetch.sh                                 # data/ (gitignored)
-uv run python prep.py                      # data/chebi_smiles.tsv
-uv run python bench.py                     # data/bench.tsv (+ split)
-uv run python idx.py                       # data/chebi_can_idx.pkl
-export PYTHONPATH=../../src
-uv run python evalr.py p_chemrof --split dev
-uv run python iupac_eval.py table p_chemrof --split dev   # clones the IUPAC dataset into data/
+This document records the PR #102 benchmark (chemrof `chebi-scratch/ph73`,
+ChEBI flat files, Rhea mapping of 2026-09-02). The scripts it names are now
+`ph73-predict` subcommands; see the [README](../README.md):
 
-# a hill-climbing round: freeze the accepted rules, edit, compare
-mkdir -p data/baseline && cp ../../src/chemrof/converter/protonation.py data/baseline/protonation_baseline.py
-git show 355d3cf:src/chemrof/converter/protonation.py > data/baseline/protonation_original.py
-./round.sh
+| PR #102 script | now |
+|---|---|
+| `fetch.sh`, `prep.py`, `bench.py`, `idx.py` | `ph73-predict fetch`, `ph73-predict prepare` |
+| `evalr.py P --split S [--compare B]` | `ph73-predict score P --scorer rhea_mapping --split S`, `ph73-predict hillclimb compare P B` |
+| `iupac_eval.py` | the `iupac_pka` scorer |
+| `round.sh`, `p_baseline.py` | `ph73-predict hillclimb freeze` / `round` |
+| `p_*.py` | built-in predictor names (`ph73-predict predictors`) |
+| `disagree.py` | `ph73-predict disagreements` |
+| `audit.py` | `ph73-predict audit rhea` |
+| `make_bundle.py`, `zenodo_upload.py` | `ph73-predict bundle`, `ph73-predict zenodo-upload` |
 
-uv run python evalr.py p_chemrof --split all && uv run python disagree.py
-uv run python audit.py '<SMARTS with :1 on the atom of interest>'
-uv run python fails.py data/out_p_chemrof_train.tsv 'False:NEG' 10
-```
-
-`p_dimorphite.py` needs `dimorphite_dl` (`uv run --with dimorphite_dl ...`).
+ChEBI structures now come from the ChEBI snapshot that Rhea ships with each
+release, read from molfiles, so current numbers differ slightly from the ones
+above.
